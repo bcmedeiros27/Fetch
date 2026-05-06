@@ -1,26 +1,35 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
-function useFetch(url) {
+function usePost(url) {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(function () {
-    fetch(url)
+  function postData(newPost) {
+    setLoading(true);
+    setError(null);
+
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(newPost)
+    })
       .then(function (response) {
         return response.json();
       })
-      .then(function (data) {
-        setData(data);
+      .then(function (result) {
+        setData(result);
         setLoading(false);
       })
       .catch(function () {
-        setError('Could not fetch data');
+        setError('Could not post data');
         setLoading(false);
       });
-  }, [url]);
+  }
 
-  return { data, loading, error };
+  return { data, loading, error, postData };
 }
 
-export default useFetch;
+export default usePost;
